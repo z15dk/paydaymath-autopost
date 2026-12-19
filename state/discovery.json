@@ -1,0 +1,38 @@
+{
+ "fetched_at": "2026-12-19T22:16:09+00:00",
+ "max_age_hours": 72,
+ "accounts": {
+  "humphreytalks": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "personalfinanceclub": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "herfirst100k": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "mrsdowjones": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "ramit": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "thebudgetnista": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "thefinancialdiet": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  },
+  "your.richbff": {
+   "ok": false,
+   "error": "(#10) Application does not have permission for this action"
+  }
+ }
+}
