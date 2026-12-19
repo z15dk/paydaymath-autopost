@@ -9,7 +9,7 @@ on:
       what:
         description: "Hvad skal køres?"
         type: choice
-        options: [check, due-dry-run, reel-dry-run, story-dry-run, reel, story, refresh-token]
+        options: [check, due, due-dry-run, reel-dry-run, story-dry-run, reel, story, refresh-token]
         default: check
 
 permissions:
