@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "date": "2026-12-19",
+    "kind": "reel",
+    "day": 1,
+    "file": "media/reels/day01.mp4",
+    "time": "22:56",
+    "media_id": "17998635783079086"
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "story",
+    "day": 1,
+    "file": "media/stories/day01-1.jpg",
+    "time": "22:57",
+    "media_id": "18097684079678065"
+  },
+  {
+    "date": "2026-12-19",
+    "kind": "story",
+    "day": 1,
+    "file": "media/stories/day01-2.jpg",
+    "time": "22:57",
+    "media_id": "18164014201524270"
+  }
+]
