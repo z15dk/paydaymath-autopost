@@ -1,0 +1,39 @@
+name: Find opslag til kommentarer (kun læsning)
+
+on:
+  schedule:
+    - cron: "41 7 * * *" # ca. 08:41-09:41 dansk tid, før den daglige liste kl. 9:35/10
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [tools/discover.py, .github/workflows/discover.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-post   # deler kø med postningen, så de ikke pusher samtidig
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - run: python3 tools/discover.py
+      - name: Gem state/discovery.json
+        if: always()
+        run: |
+          git config user.name "autopost"
+          git config user.email "autopost@users.noreply.github.com"
+          git add state/discovery.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "discovery $(date -u '+%F %H:%M')"
+          git pull --rebase -q && git push

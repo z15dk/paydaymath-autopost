@@ -6,5 +6,15 @@
   "ig_user_id": "17841456048615454",
   "loop_reels": false,
   "loop_stories": true,
-  "post_stories": true
+  "post_stories": true,
+  "watch_accounts": [
+    "humphreytalks",
+    "personalfinanceclub",
+    "herfirst100k",
+    "mrsdowjones",
+    "ramit",
+    "thebudgetnista",
+    "thefinancialdiet",
+    "your.richbff"
+  ]
 }
