@@ -14,6 +14,8 @@ import json
 import sys
 from pathlib import Path
 
+import os
+
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -23,13 +25,26 @@ OUT = post.ROOT / "state" / "discovery.json"
 MAX_AGE_H = 72
 PER_ACCOUNT = 6
 FIELDS = ("caption,permalink,timestamp,media_type,like_count,comments_count")
+# business_discovery only exists on graph.facebook.com and needs a Facebook-login
+# token with instagram_basic + instagram_manage_insights + pages_read_engagement.
+# Put such a token (e.g. a never-expiring Page token) in secret IG_DISCOVERY_TOKEN;
+# without it the posting token is tried.
+DISC_TOKEN = os.environ.get("IG_DISCOVERY_TOKEN", "").strip()
+
+
+def tok():
+    return DISC_TOKEN or post.token()
+
+
+def host():
+    return f"https://graph.facebook.com/{post.CONFIG.get('api_version', 'v26.0')}" if DISC_TOKEN else post.graph()
 
 
 def fetch(username):
     q = (f"business_discovery.username({username})"
          f"{{username,name,followers_count,media.limit({PER_ACCOUNT}){{{FIELDS}}}}}")
-    r = requests.get(f"{post.graph()}/{post.CONFIG['ig_user_id']}",
-                     params={"fields": q, "access_token": post.token()}, timeout=60)
+    r = requests.get(f"{host()}/{post.CONFIG['ig_user_id']}",
+                     params={"fields": q, "access_token": tok()}, timeout=60)
     body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {"raw": r.text[:300]}
     if r.status_code >= 400 or "error" in body:
         err = body.get("error", body)
@@ -48,7 +63,7 @@ def fetch(username):
 
 def main():
     accounts = post.CONFIG.get("watch_accounts", [])
-    print("Graph host:", post.graph_root())
+    print("Graph host:", host(), "| egen discovery-token:", bool(DISC_TOKEN))
     out = {"fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "max_age_hours": MAX_AGE_H, "accounts": {}}
     for u in accounts:

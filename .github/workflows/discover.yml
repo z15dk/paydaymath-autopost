@@ -21,6 +21,7 @@ jobs:
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+      IG_DISCOVERY_TOKEN: ${{ secrets.IG_DISCOVERY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
