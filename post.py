@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = json.loads((ROOT / "config.json").read_text())
 SCHEDULE = json.loads((ROOT / "schedule.json").read_text())
 STATE_FILE = ROOT / "state" / "posted.json"
-GRAPH_ROOT = os.environ.get("GRAPH_ROOT", "https://graph.instagram.com")  # override only for tests
+GRAPH_ROOT = os.environ.get("GRAPH_ROOT") or CONFIG.get("graph_root", "https://graph.instagram.com")
 GRAPH = GRAPH_ROOT + "/" + CONFIG.get("api_version", "v26.0")
 
 
@@ -225,7 +225,11 @@ def main():
                          params={"grant_type": "ig_refresh_token",
                                  "access_token": token()}, timeout=60).json()
         if "access_token" not in r:
-            die(f"Kunne ikke forny token: {r}")
+            # system-user tokens never expire and can't be refreshed: fine if it still works
+            me = api("GET", "me", fields="user_id,username")
+            print(f"Token kan ikke fornyes ({r.get('error', {}).get('message', r)}), "
+                  f"men virker stadig for @{me.get('username')}. Intet at gøre.")
+            return
         save_token(r["access_token"])
         print(f"Token fornyet og gemt krypteret. Gælder {r.get('expires_in', 0) // 86400} dage.")
         return
