@@ -35,8 +35,19 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = json.loads((ROOT / "config.json").read_text())
 SCHEDULE = json.loads((ROOT / "schedule.json").read_text())
 STATE_FILE = ROOT / "state" / "posted.json"
-GRAPH_ROOT = os.environ.get("GRAPH_ROOT") or CONFIG.get("graph_root", "https://graph.instagram.com")
-GRAPH = GRAPH_ROOT + "/" + CONFIG.get("api_version", "v26.0")
+GRAPH_ROOT_SET = os.environ.get("GRAPH_ROOT") or CONFIG.get("graph_root", "auto")
+
+
+def graph_root():
+    """Instagram-login tokens (IG...) use graph.instagram.com; Facebook/system-user
+    tokens (EAA...) use graph.facebook.com."""
+    if GRAPH_ROOT_SET != "auto":
+        return GRAPH_ROOT_SET
+    return "https://graph.facebook.com" if token().startswith("EAA") else "https://graph.instagram.com"
+
+
+def graph():
+    return graph_root() + "/" + CONFIG.get("api_version", "v26.0")
 
 
 def die(msg):
@@ -94,7 +105,7 @@ def save_token(new):
 
 def api(method, path, **params):
     params["access_token"] = token()
-    url = path if path.startswith("http") else f"{GRAPH}/{path}"
+    url = path if path.startswith("http") else f"{graph()}/{path}"
     r = requests.request(method, url, params=params if method == "GET" else None,
                          data=params if method != "GET" else None, timeout=60)
     try:
@@ -214,19 +225,19 @@ def main():
         die(__doc__)
     cmd, dry = args[0], "--dry-run" in args
     if cmd == "check":
-        me = api("GET", "me", fields="user_id,username,account_type")
+        uid = CONFIG.get("ig_user_id") or "me"
+        me = api("GET", uid, fields="username,name")
         print(json.dumps(me, indent=2))
-        lim = api("GET", f"{me.get('user_id', 'me')}/content_publishing_limit",
-                  fields="quota_usage,config")
+        lim = api("GET", f"{uid}/content_publishing_limit", fields="quota_usage,config")
         print(json.dumps(lim, indent=2))
         return
     if cmd == "refresh-token":
-        r = requests.get(f"{GRAPH_ROOT}/refresh_access_token",
+        r = requests.get(f"{graph_root()}/refresh_access_token",
                          params={"grant_type": "ig_refresh_token",
                                  "access_token": token()}, timeout=60).json()
         if "access_token" not in r:
             # system-user tokens never expire and can't be refreshed: fine if it still works
-            me = api("GET", "me", fields="user_id,username")
+            me = api("GET", CONFIG.get("ig_user_id") or "me", fields="username")
             print(f"Token kan ikke fornyes ({r.get('error', {}).get('message', r)}), "
                   f"men virker stadig for @{me.get('username')}. Intet at gøre.")
             return

@@ -2,7 +2,7 @@
   "start_date": "2026-12-20",
   "timezone": "Europe/Copenhagen",
   "api_version": "v26.0",
-  "graph_root": "https://graph.instagram.com",
+  "graph_root": "auto",
   "ig_user_id": "17841456048615454",
   "loop_reels": false,
   "loop_stories": true,
