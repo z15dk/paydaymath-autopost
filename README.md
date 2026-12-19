@@ -28,12 +28,12 @@ I Instagram-appen: Indstillinger > Kontotype og værktøjer > Skift til professi
 
 Appen kan blive i udviklingstilstand. Den skal ikke godkendes af Meta, da den kun poster på din egen konto.
 
-## 4. GitHub: gem nøglerne som secrets
+## 4. GitHub: gem nøglen som secret
 I repo'et: Settings > Secrets and variables > Actions > **New repository secret**:
-- `IG_TOKEN` = tokenen fra trin 3.
-- `GH_PAT` = en GitHub-nøgle, så robotten kan gemme den fornyede token:
-  github.com > Settings > Developer settings > Fine-grained tokens > Generate new token >
-  kun dette repository > Permissions: **Secrets: Read and write** > udløb: 1 år.
+- Name: `IG_TOKEN`, Secret: tokenen fra trin 3.
+
+Det er den eneste nøgle. Robotten fornyer selv tokenen hver mandag og gemmer den nye
+krypteret i `state/token.enc` (nøglen til krypteringen er afledt af din secret).
 
 ## 5. Test
 Actions > **Daily Instagram post** > Run workflow:
@@ -43,7 +43,7 @@ Actions > **Daily Instagram post** > Run workflow:
 Tiderne står i `schedule.json` ("time" og "times") og kan rettes direkte. Teksterne står i `captions-seo.json`.
 
 ## 6. Vælg startdato
-Ret `start_date` i `config.json` (nu 2026-12-28). Dag 1 postes den dato, dag 2 dagen efter osv.
+Ret `start_date` i `config.json` (nu 2026-12-20). Dag 1 postes den dato, dag 2 dagen efter osv.
 Når alle 30 reels er postet, stopper reels (de bliver ikke genbrugt). Stories kører i ring.
 
 ## Stories

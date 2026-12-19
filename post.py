@@ -12,7 +12,7 @@ Usage:
 Environment:
   IG_TOKEN     long-lived Instagram token (Instagram API with Instagram Login),
                only used until the first refresh
-  TOKEN_KEY    Fernet key that encrypts the refreshed token in state/token.enc
+  TOKEN_KEY    optional Fernet key for state/token.enc (default: derived from IG_TOKEN)
   MEDIA_BASE   public base URL of this repo's files, e.g.
                https://<github-user>.github.io/<repo>   (GitHub Pages)
 
@@ -48,10 +48,17 @@ TOKEN_FILE = ROOT / "state" / "token.enc"
 
 
 def _fernet():
+    """Key for state/token.enc: TOKEN_KEY if set, else derived from the
+    IG_TOKEN secret (which never changes unless you paste a new one)."""
+    import base64
+    import hashlib
+    from cryptography.fernet import Fernet
     key = os.environ.get("TOKEN_KEY", "").strip()
     if not key:
-        return None
-    from cryptography.fernet import Fernet
+        seed = os.environ.get("IG_TOKEN", "").strip()
+        if not seed:
+            return None
+        key = base64.urlsafe_b64encode(hashlib.sha256(b"paydaymath:" + seed.encode()).digest()).decode()
     return Fernet(key.encode())
 
 
@@ -66,8 +73,11 @@ def token():
         return _TOKEN
     f = _fernet()
     if f and TOKEN_FILE.exists():
-        _TOKEN = f.decrypt(TOKEN_FILE.read_bytes()).decode()
-    else:
+        try:
+            _TOKEN = f.decrypt(TOKEN_FILE.read_bytes()).decode()
+        except Exception:  # a new IG_TOKEN was pasted: start from that one
+            print("state/token.enc passer ikke til IG_TOKEN, bruger IG_TOKEN.")
+    if not _TOKEN:
         _TOKEN = os.environ.get("IG_TOKEN", "").strip()
     if not _TOKEN:
         die("IG_TOKEN mangler (GitHub secret IG_TOKEN).")
@@ -77,7 +87,7 @@ def token():
 def save_token(new):
     f = _fernet()
     if not f:
-        die("TOKEN_KEY mangler, så den nye token kan ikke gemmes.")
+        die("IG_TOKEN mangler, så den nye token kan ikke gemmes.")
     TOKEN_FILE.parent.mkdir(exist_ok=True)
     TOKEN_FILE.write_bytes(f.encrypt(new.encode()))
 
