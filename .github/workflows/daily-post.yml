@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "7,37 * * * *" # genstarter løkken, hvis den er stoppet (GitHubs cron kan komme timer for sent)
     - cron: "3 3 * * 1"    # forny token hver mandag
+  push:
+    branches: [main]       # en ændring i repo'et (fx nye videoer) starter også løkken
   workflow_dispatch:
     inputs:
       what:
@@ -43,7 +45,7 @@ jobs:
           case "${{ github.event.schedule }}" in
             "7,37 * * * *") W=loop ;;
             "3 3 * * 1")    W=refresh-token ;;
-            *)            W="${{ inputs.what }}" ;;
+            *)            W="${{ inputs.what || 'loop' }}" ;;
           esac
           echo "what=$W" >> "$GITHUB_OUTPUT"
           echo "Opgave: $W"
