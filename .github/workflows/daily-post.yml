@@ -2,18 +2,19 @@ name: Daily Instagram post
 
 on:
   schedule:
-    - cron: "7,37 * * * *" # hver halve time: post det, der er planlagt (tider i schedule.json)
+    - cron: "7,37 * * * *" # genstarter løkken, hvis den er stoppet (GitHubs cron kan komme timer for sent)
     - cron: "3 3 * * 1"    # forny token hver mandag
   workflow_dispatch:
     inputs:
       what:
         description: "Hvad skal køres?"
         type: choice
-        options: [check, due, due-dry-run, reel-dry-run, story-dry-run, reel, story, refresh-token]
+        options: [loop, check, due, due-dry-run, reel-dry-run, story-dry-run, reel, story, refresh-token]
         default: check
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: instagram-post
@@ -22,6 +23,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
@@ -39,12 +41,23 @@ jobs:
         id: what
         run: |
           case "${{ github.event.schedule }}" in
-            "7,37 * * * *") W=due ;;
+            "7,37 * * * *") W=loop ;;
             "3 3 * * 1")    W=refresh-token ;;
             *)            W="${{ inputs.what }}" ;;
           esac
           echo "what=$W" >> "$GITHUB_OUTPUT"
           echo "Opgave: $W"
+
+      - name: Løkke (poster hvert minut, når noget er planlagt)
+        if: steps.what.outputs.what == 'loop'
+        timeout-minutes: 350
+        run: ./loop.sh
+
+      - name: Start næste løkke
+        if: steps.what.outputs.what == 'loop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-post.yml --repo "${{ github.repository }}" -f what=loop
 
       - name: Post
         if: steps.what.outputs.what == 'due' || steps.what.outputs.what == 'reel' || steps.what.outputs.what == 'story'
@@ -65,7 +78,7 @@ jobs:
         run: python3 post.py refresh-token
 
       - name: Gem log over postede opslag
-        if: always() && steps.what.outputs.what != 'check' && !endsWith(steps.what.outputs.what, '-dry-run')
+        if: always() && steps.what.outputs.what != 'loop' && steps.what.outputs.what != 'check' && !endsWith(steps.what.outputs.what, '-dry-run')
         run: |
           git config user.name "autopost"
           git config user.email "autopost@users.noreply.github.com"
