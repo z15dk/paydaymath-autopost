@@ -30,5 +30,13 @@
     "file": "media/stories/day02-1.jpg",
     "time": "13:25",
     "media_id": "17970762212982755"
+  },
+  {
+    "date": "2026-12-20",
+    "kind": "story",
+    "day": 2,
+    "file": "media/stories/day02-2.jpg",
+    "time": "15:40",
+    "media_id": "18193497715413799"
   }
 ]
