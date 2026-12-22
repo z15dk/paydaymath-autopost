@@ -78,5 +78,13 @@
     "file": "media/stories/day04-1.jpg",
     "time": "12:55",
     "media_id": "18659737585063980"
+  },
+  {
+    "date": "2026-12-22",
+    "kind": "story",
+    "day": 4,
+    "file": "media/stories/day04-2.jpg",
+    "time": "16:00",
+    "media_id": "17994345864076044"
   }
 ]
