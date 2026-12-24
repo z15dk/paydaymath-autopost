@@ -134,5 +134,13 @@
     "file": "media/stories/day06-2.jpg",
     "time": "18:00",
     "media_id": "18045298916886693"
+  },
+  {
+    "date": "2026-12-24",
+    "kind": "reel",
+    "day": 6,
+    "file": "media/reels/day06.mp4",
+    "time": "19:10",
+    "media_id": "18010374576042559"
   }
 ]
