@@ -150,5 +150,13 @@
     "file": "media/stories/day07-1.jpg",
     "time": "12:20",
     "media_id": "17926517976530886"
+  },
+  {
+    "date": "2026-12-25",
+    "kind": "story",
+    "day": 7,
+    "file": "media/stories/day07-2.jpg",
+    "time": "14:55",
+    "media_id": "18092210543309892"
   }
 ]
