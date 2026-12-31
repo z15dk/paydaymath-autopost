@@ -294,5 +294,13 @@
     "file": "media/stories/day13-1.jpg",
     "time": "12:00",
     "media_id": "18106885619437203"
+  },
+  {
+    "date": "2026-12-31",
+    "kind": "story",
+    "day": 13,
+    "file": "media/stories/day13-2.jpg",
+    "time": "15:55",
+    "media_id": "18151343401608024"
   }
 ]
