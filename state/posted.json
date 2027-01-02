@@ -342,5 +342,13 @@
     "file": "media/stories/day15-1.jpg",
     "time": "11:45",
     "media_id": "17886978879632179"
+  },
+  {
+    "date": "2027-01-02",
+    "kind": "story",
+    "day": 15,
+    "file": "media/stories/day15-2.jpg",
+    "time": "13:55",
+    "media_id": "17963795325018312"
   }
 ]
